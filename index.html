@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport"
+        content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <title>SB JERSEY</title>
+
+  <meta name="application-name" content="SB JERSEY">
+  <meta name="description" content="ระบบบริหารจัดการงานผลิตและค่าแรง SB JERSEY">
+  <meta name="theme-color" content="#ed1c24">
+  <meta name="color-scheme" content="light">
+  <meta name="mobile-web-app-capable" content="yes">
+
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SB JERSEY">
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+
+  <style>
+    :root {
+      --brand: #ed1c24;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: var(--brand);
+      font-family: Arial, "Noto Sans Thai", sans-serif;
+    }
+
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: grid;
+      place-items: center;
+      background: var(--brand);
+      transition: opacity .28s ease, visibility .28s ease;
+    }
+
+    #splash.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-content {
+      text-align: center;
+      color: #fff;
+      padding: 28px;
+    }
+
+    .splash-content img {
+      width: min(42vw, 190px);
+      border-radius: 26%;
+      box-shadow: 0 14px 38px rgba(0,0,0,.16);
+    }
+
+    .splash-content h1 {
+      margin: 18px 0 3px;
+      font-size: 25px;
+      letter-spacing: .7px;
+    }
+
+    .splash-content p {
+      margin: 0;
+      opacity: .86;
+      font-size: 13px;
+    }
+
+    #app-frame {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #f8fafc;
+      padding-top: var(--safe-top);
+      padding-bottom: var(--safe-bottom);
+    }
+
+    #offline {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      place-items: center;
+      background: #f8fafc;
+      padding: 28px;
+      text-align: center;
+      color: #0f172a;
+    }
+
+    #offline.visible { display: grid; }
+
+    #offline img {
+      width: 96px;
+      border-radius: 24px;
+    }
+
+    #offline h2 { margin: 18px 0 7px; }
+    #offline p { margin: 0; color: #64748b; line-height: 1.6; }
+
+    #install-button {
+      position: fixed;
+      right: 14px;
+      bottom: calc(14px + var(--safe-bottom));
+      z-index: 25;
+      display: none;
+      border: 0;
+      border-radius: 999px;
+      padding: 11px 16px;
+      background: #fff;
+      color: var(--brand);
+      font-weight: 700;
+      box-shadow: 0 8px 28px rgba(0,0,0,.2);
+    }
+
+    #install-button.visible { display: block; }
+  </style>
+</head>
+
+<body>
+  <div id="splash">
+    <div class="splash-content">
+      <img src="icons/icon-512.png" alt="SB JERSEY">
+      <h1>SB JERSEY</h1>
+      <p>Production Management System</p>
+    </div>
+  </div>
+
+  <iframe
+    id="app-frame"
+    title="SB JERSEY ERP"
+    allow="clipboard-read; clipboard-write"
+    referrerpolicy="strict-origin-when-cross-origin">
+  </iframe>
+
+  <div id="offline">
+    <div>
+      <img src="icons/icon-192.png" alt="">
+      <h2>ขณะนี้ไม่มีอินเทอร์เน็ต</h2>
+      <p>ตัวแอปเปิดได้ แต่ข้อมูลใน Google Apps Script ต้องเชื่อมต่ออินเทอร์เน็ต</p>
+    </div>
+  </div>
+
+  <button id="install-button" type="button">ติดตั้ง SB JERSEY</button>
+
+  <script>
+    /*
+     * ใส่ URL Deployment แบบ /exec ของ Google Apps Script ตรงนี้
+     * ตัวอย่าง:
+     * const GAS_APP_URL = 'https://script.google.com/macros/s/XXXX/exec';
+     */
+    const GAS_APP_URL = 'https://script.google.com/macros/s/AKfycbwmDGAZh7LYZnZOn6juV8cVWnRmXmMEWSqA-bZ1RigighNE8_shIPbfF-dzFOKtgoj4TQ/exec';
+
+    const frame = document.getElementById('app-frame');
+    const splash = document.getElementById('splash');
+    const offline = document.getElementById('offline');
+    const installButton = document.getElementById('install-button');
+
+    function loadApp() {
+      if (!GAS_APP_URL.startsWith('https://script.google.com/macros/s/')) {
+        splash.querySelector('p').textContent =
+          'กรุณาใส่ Google Apps Script /exec URL ในไฟล์ index.html';
+        return;
+      }
+      frame.src = GAS_APP_URL;
+    }
+
+    frame.addEventListener('load', () => {
+      window.setTimeout(() => splash.classList.add('hidden'), 350);
+    });
+
+    function updateOnlineState() {
+      offline.classList.toggle('visible', !navigator.onLine);
+    }
+
+    window.addEventListener('online', () => {
+      updateOnlineState();
+      if (!frame.src) loadApp();
+    });
+    window.addEventListener('offline', updateOnlineState);
+    updateOnlineState();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(console.error);
+      });
+    }
+
+    let deferredPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', event => {
+      event.preventDefault();
+      deferredPrompt = event;
+      installButton.classList.add('visible');
+    });
+
+    installButton.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installButton.classList.remove('visible');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      installButton.classList.remove('visible');
+    });
+
+    loadApp();
+  </script>
+</body>
+</html>
